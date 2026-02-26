@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ricardo Albuja — Ciencia · Datos · Estrategia</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange: #F5A623;
+  --orange2: #ff8c00;
+  --blue: #1B6CA8;
+  --blue2: #2d87c8;
+  --ink: #0c0e14;
+  --surface: #13151f;
+  --surface2: #1a1d2b;
+  --surface3: #222535;
+  --cream: #edeae2;
+  --muted: rgba(237,234,226,0.5);
+  --muted2: rgba(237,234,226,0.28);
+  --border: rgba(245,166,35,0.12);
+  --border-b: rgba(27,108,168,0.15);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--orange); border-radius: 2px; }
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes lineGrow { from{width:0} to{width:100%} }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:999;
+  height: 64px;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 4rem;
+  background: rgba(12,14,20,0.9);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+}
+.nav-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  color: var(--cream);
+}
+.nav-name span { color: var(--orange); }
+
+.nav-links {
+  display: flex; gap: 2rem; list-style: none;
+  font-size: 0.8rem; font-weight: 500;
+}
+.nav-links a {
+  color: var(--muted); text-decoration: none;
+  transition: color 0.2s; letter-spacing: 0.3px;
+}
+.nav-links a:hover { color: var(--cream); }
+
+.nav-cta {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 1px;
+  text-transform: uppercase; text-decoration: none;
+  background: var(--orange); color: var(--ink);
+  padding: 0.55rem 1.3rem; transition: background 0.2s, transform 0.15s;
+}
+.nav-cta:hover { background: #ffb84a; transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid; grid-template-columns: 1fr 1fr;
+  position: relative; overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 60% at 15% 70%, rgba(27,108,168,0.1) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 85% 20%, rgba(245,166,35,0.07) 0%, transparent 60%);
+}
+
+.hero-left {
+  position: relative; z-index:2;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 8rem 3rem 5rem 4rem;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: rgba(245,166,35,0.1); border: 1px solid rgba(245,166,35,0.25);
+  padding: 0.35rem 0.9rem; font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--orange); margin-bottom: 2rem;
+  opacity: 0; animation: fadeUp 0.6s 0.1s ease-out forwards;
+  width: fit-content;
+}
+.hero-badge::before { content: '●'; animation: blink 2s infinite; font-size: 0.5rem; }
+
+.hero-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(3rem, 5.5vw, 6rem);
+  line-height: 1;
+  letter-spacing: -1px;
+  opacity: 0; animation: fadeUp 0.6s 0.2s ease-out forwards;
+}
+.hero-name .accent { color: var(--orange); }
+
+.hero-roles {
+  margin-top: 1.2rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; color: var(--muted);
+  letter-spacing: 1px; line-height: 2.2;
+  opacity: 0; animation: fadeUp 0.6s 0.35s ease-out forwards;
+}
+
+.hero-desc {
+  margin-top: 1.8rem;
+  font-size: 1.05rem; font-weight: 300;
+  color: rgba(237,234,226,0.65);
+  max-width: 420px; line-height: 1.8;
+  opacity: 0; animation: fadeUp 0.6s 0.5s ease-out forwards;
+}
+
+.hero-pills {
+  margin-top: 2rem;
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  opacity: 0; animation: fadeUp 0.6s 0.62s ease-out forwards;
+}
+.pill {
+  font-size: 0.72rem; font-weight: 500;
+  border: 1px solid var(--border); color: var(--muted);
+  padding: 0.3rem 0.8rem; border-radius: 100px;
+  transition: border-color 0.2s, color 0.2s;
+}
+.pill:hover { border-color: var(--orange); color: var(--orange); }
+.pill.blue { border-color: var(--border-b); }
+.pill.blue:hover { border-color: var(--blue2); color: var(--blue2); }
+
+.hero-actions {
+  margin-top: 2.5rem; display: flex; gap: 1rem;
+  opacity: 0; animation: fadeUp 0.6s 0.75s ease-out forwards;
+}
+.btn-primary {
+  background: var(--orange); color: var(--ink);
+  padding: 0.85rem 1.8rem; font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.5px; text-decoration: none; display: inline-block;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: #ffb84a; transform: translateY(-2px); }
+.btn-ghost {
+  background: transparent; color: var(--cream);
+  padding: 0.85rem 1.8rem; font-size: 0.8rem; font-weight: 500;
+  border: 1px solid rgba(237,234,226,0.2); text-decoration: none; display: inline-block;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+/* Hero right: terminal/stats panel */
+.hero-right {
+  position: relative; z-index:2;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 8rem 4rem 5rem 2rem;
+  gap: 1.2rem;
+  opacity: 0; animation: fadeIn 0.8s 0.9s ease-out forwards;
+}
+
+.terminal {
+  background: var(--surface);
+  border: 1px solid rgba(245,166,35,0.15);
+  border-radius: 8px; overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+}
+.terminal-bar {
+  background: var(--surface2);
+  padding: 0.6rem 1rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot.red{background:#ff5f57} .dot.yellow{background:#febc2e} .dot.green{background:#28c840}
+.term-title { font-size: 0.65rem; color: var(--muted2); margin-left: auto; }
+.terminal-body { padding: 1.2rem 1.2rem; }
+.tline { font-size: 0.75rem; line-height: 2; color: rgba(237,234,226,0.55); }
+.tline .prompt { color: var(--orange); }
+.tline .cmd { color: var(--blue2); }
+.tline .out { color: rgba(237,234,226,0.4); padding-left: 1.5rem; display: block; }
+.tline .val { color: #4ade80; }
+.tline .str { color: var(--orange); }
+.cursor { display: inline-block; width: 8px; height: 13px; background: var(--orange); animation: blink 1s infinite; vertical-align: middle; margin-left: 2px; }
+
+.mini-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+  background: rgba(245,166,35,0.08); border: 1px solid var(--border);
+}
+.ms {
+  background: var(--surface); padding: 1.2rem 1rem; text-align: center;
+}
+.ms-n {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 1.8rem; color: var(--orange); line-height: 1; display: block;
+}
+.ms-l {
+  font-size: 0.62rem; color: var(--muted2); margin-top: 0.25rem;
+  display: block; letter-spacing: 0.5px;
+}
+
+/* ── TICKER ── */
+.ticker-wrap {
+  background: var(--orange); padding: 0.75rem 0;
+  overflow: hidden; white-space: nowrap; position: relative; z-index:2;
+}
+.ticker-inner { display: inline-flex; animation: ticker 25s linear infinite; }
+.ticker-inner span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--ink); font-weight: 700; margin: 0 3rem;
+}
+.ticker-inner span::before { content: '◆  '; }
+
+/* ── SECTIONS ── */
+section { position: relative; z-index:1; }
+.section { padding: 6rem 4rem; }
+.s-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 0.5rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.s-label::before { content:'//'; opacity: 0.5; }
+.s-heading {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  letter-spacing: -0.5px; line-height: 1.1;
+  margin-bottom: 0.6rem;
+}
+.s-heading span { color: var(--orange); }
+.s-heading .b { color: var(--blue2); }
+.s-sub {
+  font-size: 1rem; font-weight: 300; color: var(--muted);
+  max-width: 540px; margin-bottom: 3rem; line-height: 1.7;
+}
+
+/* ── PORTFOLIO ── */
+#portfolio { background: var(--ink); }
+
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+.filter-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 0.45rem 1rem; cursor: pointer;
+  background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
+  color: var(--muted); transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active {
+  border-color: var(--orange); color: var(--orange);
+  background: rgba(245,166,35,0.07);
+}
+.filter-btn.active-blue { border-color: var(--blue2); color: var(--blue2); background: rgba(27,108,168,0.07); }
+
+.portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.proj-card {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden; position: relative;
+  transition: border-color 0.3s, transform 0.3s;
+  cursor: pointer;
+}
+.proj-card:hover { border-color: var(--orange); transform: translateY(-4px); }
+.proj-card.hidden { display: none; }
+
+.proj-thumb {
+  width: 100%; height: 180px; overflow: hidden;
+  background: var(--surface2); position: relative;
+  display: flex; align-items: center; justify-content: center;
+}
+.proj-thumb svg { width: 100%; height: 100%; }
+.proj-thumb-overlay {
+  position: absolute; inset: 0;
+  background: rgba(12,14,20,0.7);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.3s;
+}
+.proj-card:hover .proj-thumb-overlay { opacity: 1; }
+.proj-thumb-overlay span {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--orange);
+  border: 1px solid var(--orange); padding: 0.4rem 1rem;
+}
+
+.proj-body { padding: 1.5rem; }
+.proj-cats {
+  display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem;
+}
+.proj-cat {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.57rem; letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 0.2rem 0.5rem; border-radius: 3px;
+}
+.proj-cat.r { background: rgba(245,166,35,0.1); color: var(--orange); border: 1px solid rgba(245,166,35,0.2); }
+.proj-cat.pol { background: rgba(27,108,168,0.1); color: var(--blue2); border: 1px solid rgba(27,108,168,0.2); }
+.proj-cat.bio { background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2); }
+.proj-cat.mkt { background: rgba(167,139,250,0.1); color: #a78bfa; border: 1px solid rgba(167,139,250,0.2); }
+
+.proj-title {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 1.1rem; line-height: 1.3;
+  margin-bottom: 0.6rem; color: var(--cream);
+}
+.proj-desc {
+  font-size: 0.88rem; color: var(--muted); line-height: 1.6;
+  font-weight: 300; margin-bottom: 1.2rem;
+}
+.proj-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05);
+}
+.proj-stack {
+  display: flex; gap: 0.4rem;
+}
+.proj-stack span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem; color: var(--muted2);
+  background: var(--surface2); padding: 0.2rem 0.5rem;
+}
+.proj-link {
+  font-size: 0.7rem; font-weight: 600;
+  color: var(--orange); text-decoration: none;
+  letter-spacing: 0.5px; transition: opacity 0.2s;
+}
+.proj-link:hover { opacity: 0.75; }
+.proj-link.disabled { color: var(--muted2); cursor: default; pointer-events: none; }
+
+/* SVG chart previews */
+.chart-bars rect { transition: opacity 0.2s; }
+.proj-card:hover .chart-bars rect { opacity: 0.9; }
+
+/* ── SERVICES ── */
+#servicios { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+.svc-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: rgba(255,255,255,0.04);
+}
+.svc {
+  background: var(--surface); padding: 2.5rem 2rem;
+  position: relative; overflow: hidden; transition: background 0.3s;
+}
+.svc::after {
+  content:''; position: absolute; bottom:0; left:0; right:0; height:2px;
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+}
+.svc.o::after { background: var(--orange); }
+.svc.b::after { background: var(--blue); }
+.svc:hover { background: var(--surface2); }
+.svc:hover::after { transform: scaleX(1); }
+.svc-icon { font-size: 1.8rem; margin-bottom: 1.2rem; display:block; }
+.svc-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.58rem;
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.5rem;
+}
+.svc.o .svc-label { color: var(--orange); opacity: 0.6; }
+.svc.b .svc-label { color: var(--blue2); opacity: 0.7; }
+.svc-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.3rem; margin-bottom: 0.8rem; }
+.svc-desc { font-size: 0.92rem; font-weight: 300; color: var(--muted); line-height: 1.7; margin-bottom: 1.2rem; }
+.svc-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.stag {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.52rem;
+  letter-spacing: 1px; text-transform: uppercase; padding: 0.2rem 0.5rem;
+}
+.o .stag { border: 1px solid rgba(245,166,35,0.2); color: rgba(245,166,35,0.65); }
+.b .stag { border: 1px solid rgba(45,135,200,0.22); color: rgba(45,135,200,0.7); }
+.svc.span2 { grid-column: span 2; }
+.svc.span2 .svc-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+
+/* ── SOBRE MÍ ── */
+#sobre-mi { background: var(--ink); }
+.about-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 5rem; align-items: start; }
+
+.about-quote {
+  font-family: 'Syne', sans-serif; font-weight: 600;
+  font-size: clamp(1.4rem, 2.3vw, 2rem);
+  line-height: 1.4; margin-bottom: 1.5rem;
+  color: var(--cream); position: relative; padding-left: 1.5rem;
+}
+.about-quote::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; background: linear-gradient(to bottom, var(--orange), var(--blue));
+}
+
+.about-body { font-size: 0.97rem; font-weight: 300; color: var(--muted); line-height: 1.8; margin-bottom: 1rem; }
+
+.timeline { margin-top: 2rem; }
+.tl-item {
+  display: grid; grid-template-columns: 80px 1fr;
+  gap: 1.2rem; padding: 0.8rem 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.tl-year {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  color: var(--orange); padding-top: 0.1rem; font-weight: 500;
+}
+.tl-content {}
+.tl-title { font-size: 0.9rem; font-weight: 600; color: var(--cream); margin-bottom: 0.15rem; }
+.tl-sub { font-size: 0.82rem; font-weight: 300; color: var(--muted); }
+
+.about-right {}
+.code-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 1.5rem;
+}
+.cb-head {
+  background: var(--surface2);
+  padding: 0.6rem 1rem;
+  display: flex; align-items: center; gap: 0.8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.cb-lang { font-size: 0.6rem; color: var(--orange); letter-spacing: 1px; text-transform: uppercase; }
+.cb-file { font-size: 0.6rem; color: var(--muted2); margin-left: auto; }
+.cb-body { padding: 1.2rem; }
+.cl { font-size: 0.75rem; line-height: 2; }
+.cl .kw { color: #c792ea; }
+.cl .fn { color: var(--blue2); }
+.cl .st { color: #c3e88d; }
+.cl .cm { color: rgba(237,234,226,0.28); font-style: italic; }
+.cl .nm { color: #f78c6c; }
+.cl .op { color: var(--orange); }
+
+.skills-bars { }
+.skill-item { margin-bottom: 1rem; }
+.skill-head { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+.skill-name { font-size: 0.78rem; font-weight: 500; color: rgba(237,234,226,0.75); }
+.skill-pct { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--orange); }
+.skill-track { height: 3px; background: rgba(255,255,255,0.06); overflow: hidden; border-radius: 2px; }
+.skill-fill { height: 100%; background: linear-gradient(to right, var(--orange), var(--blue2)); border-radius: 2px; transform-origin: left; animation: lineGrow 1.2s ease-out 0.5s both; }
+
+/* ── PRECIOS ── */
+#precios { background: var(--surface); border-top: 1px solid var(--border); }
+.price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+.pc {
+  background: var(--surface2); border: 1px solid rgba(255,255,255,0.06);
+  padding: 2.2rem; position: relative;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.pc:hover { transform: translateY(-4px); }
+.pc.feat { border-color: var(--orange); background: rgba(245,166,35,0.03); }
+.pc.blue-pc { }
+.pc.blue-pc:hover { border-color: var(--blue2); }
+
+.feat-tag {
+  position: absolute; top: -1px; right: 1.5rem;
+  background: var(--orange); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.52rem;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  padding: 0.25rem 0.8rem;
+}
+
+.pc-type { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.7rem; }
+.pc:not(.blue-pc) .pc-type { color: var(--orange); }
+.blue-pc .pc-type { color: var(--blue2); }
+
+.pc-price {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 3rem; color: var(--cream); line-height: 1; letter-spacing: -1px;
+}
+.pc-price sup { font-size: 1.3rem; vertical-align: top; margin-top: 0.5rem; font-weight: 600; }
+.pc-from { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; color: var(--muted2); margin-left: 4px; }
+
+.pc-desc { font-size: 0.85rem; font-weight: 300; color: var(--muted); margin: 0.5rem 0 1.5rem; line-height: 1.6; }
+.pc-list { list-style: none; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.65rem; }
+.pc-list li { font-size: 0.9rem; font-weight: 300; color: rgba(237,234,226,0.68); display: flex; gap: 0.7rem; line-height: 1.4; }
+.pc:not(.blue-pc) .pc-list li::before { content:'→'; color: var(--orange); flex-shrink:0; }
+.blue-pc .pc-list li::before { content:'→'; color: var(--blue2); flex-shrink:0; }
+
+.pc-btn {
+  display: block; width: 100%; text-align: center;
+  padding: 0.8rem; font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase; text-decoration: none;
+  cursor: pointer; border: none; transition: background 0.2s, color 0.2s;
+}
+.pc:not(.blue-pc) .pc-btn { border: 1.5px solid var(--orange); color: var(--orange); background: transparent; }
+.pc:not(.blue-pc) .pc-btn:hover, .pc.feat .pc-btn { background: var(--orange); color: var(--ink); }
+.blue-pc .pc-btn { border: 1.5px solid var(--blue); color: var(--blue2); background: transparent; }
+.blue-pc .pc-btn:hover { background: var(--blue); color: var(--cream); }
+
+.price-note { text-align: center; margin-top: 2rem; font-size: 0.88rem; color: var(--muted2); }
+.price-note strong { color: var(--orange); }
+
+/* ── CONTACTO ── */
+#contacto { background: var(--ink); border-top: 2px solid var(--orange); }
+.ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start; }
+.ct-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(2.5rem, 4vw, 4rem); letter-spacing: -1px;
+  line-height: 1; margin-bottom: 1.2rem;
+}
+.ct-title .o { color: var(--orange); }
+.ct-body { font-size: 1rem; font-weight: 300; color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+.ct-links { display: flex; flex-direction: column; gap: 0.9rem; }
+.ct-link {
+  display: flex; align-items: center; gap: 1rem;
+  font-size: 0.92rem; color: var(--muted); text-decoration: none;
+  transition: color 0.2s;
+}
+.ct-link:hover { color: var(--orange); }
+.ct-icon {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 1px solid rgba(245,166,35,0.25);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; color: var(--orange);
+}
+
+.cform { display: flex; flex-direction: column; gap: 1rem; }
+.form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fg { display: flex; flex-direction: column; gap: 0.3rem; }
+.fl { font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted2); }
+.fi, .fsel, .fta {
+  background: var(--surface); border: 1px solid rgba(255,255,255,0.07);
+  color: var(--cream); padding: 0.75rem 0.9rem;
+  font-family: 'Inter', sans-serif; font-size: 0.92rem; font-weight: 300;
+  outline: none; transition: border-color 0.2s; width: 100%; border-radius: 0;
+  -webkit-appearance: none;
+}
+.fi:focus, .fsel:focus, .fta:focus { border-color: var(--orange); }
+.fi::placeholder, .fta::placeholder { color: rgba(237,234,226,0.18); }
+.fsel option { background: var(--surface); }
+.fta { resize: vertical; min-height: 100px; }
+.fsub {
+  background: var(--orange); color: var(--ink); border: none;
+  padding: 0.9rem 2rem; font-size: 0.78rem; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; transition: background 0.2s, transform 0.15s; align-self: flex-start;
+}
+.fsub:hover { background: #ffb84a; transform: translateY(-2px); }
+
+/* ── FOOTER ── */
+footer {
+  background: #080a0e; border-top: 1px solid rgba(255,255,255,0.04);
+  padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center;
+}
+.f-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+.f-name span { color: var(--orange); }
+.f-copy { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(237,234,226,0.18); }
+.f-links { display: flex; gap: 1.5rem; list-style: none; }
+.f-links a { font-size: 0.75rem; color: rgba(237,234,226,0.25); text-decoration: none; transition: color 0.2s; }
+.f-links a:hover { color: var(--orange); }
+
+/* reveal handled by JS */
+
+/* ── MOBILE ── */
+@media (max-width: 960px) {
+  nav { padding: 0 1.5rem; }
+  .nav-links { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 7rem 1.8rem 3rem; }
+  .hero-right { padding: 1.5rem 1.8rem 4rem; }
+  .section { padding: 4rem 1.8rem; }
+  .portfolio-grid, .svc-grid, .price-grid { grid-template-columns: 1fr; }
+  .svc.span2 { grid-column: span 1; }
+  .svc.span2 .svc-inner { grid-template-columns: 1fr; gap: 1.5rem; }
+  .about-grid, .ct-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .form-row2 { grid-template-columns: 1fr; }
+  footer { flex-direction: column; gap: 1rem; padding: 1.5rem; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-name">Ricardo <span>Albuja</span></div>
+  <ul class="nav-links">
+    <li><a href="#portfolio">Portafolio</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#sobre-mi">Sobre mí</a></li>
+    <li><a href="#precios">Precios</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <a href="#contacto" class="nav-cta">Agendar consulta</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-left">
+    <div class="hero-badge">Disponible para proyectos · Ecuador</div>
+    <h1 class="hero-name">
+      Ricardo<br><span class="accent">Albuja</span>
+    </h1>
+    <div class="hero-roles">
+      Biólogo · Magister en Agronomía · Analista de Datos<br>
+      Marketing Digital &amp; Político
+    </div>
+    <p class="hero-desc">
+      Ciencia, datos y estrategia. Transformo datos complejos en análisis claros y campañas efectivas — con el rigor metodológico de la ciencia aplicada.
+    </p>
+    <div class="hero-pills">
+      <span class="pill">R Studio</span>
+      <span class="pill">ggplot2</span>
+      <span class="pill">Estadística</span>
+      <span class="pill blue">Marketing Político</span>
+      <span class="pill blue">Campañas</span>
+      <span class="pill">Biología</span>
+      <span class="pill">Magister en Agronomía</span>
+    </div>
+    <div class="hero-actions">
+      <a href="#portfolio" class="btn-primary">Ver portafolio →</a>
+      <a href="#contacto" class="btn-ghost">Contactar</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div>
+        <span class="term-title">análisis.R</span>
+      </div>
+      <div class="terminal-body">
+        <div class="tline"><span class="cm"># Análisis exploratorio de datos</span></div>
+        <div class="tline"><span class="prompt">›</span> <span class="fn">library</span>(<span class="st">tidyverse</span>)</div>
+        <div class="tline"><span class="prompt">›</span> <span class="fn">library</span>(<span class="st">ggplot2</span>)</div>
+        <div class="tline">&nbsp;</div>
+        <div class="tline"><span class="cm"># Cargar y explorar datos</span></div>
+        <div class="tline"><span class="prompt">›</span> datos <span class="op">&lt;-</span> <span class="fn">read_csv</span>(<span class="st">"dataset.csv"</span>)</div>
+        <div class="tline"><span class="prompt">›</span> <span class="fn">summary</span>(datos)</div>
+        <div class="tline"><span class="out">N = <span class="val">1,248</span> obs · <span class="val">23</span> variables</span></div>
+        <div class="tline"><span class="prompt">›</span> <span class="fn">ggplot</span>(datos, <span class="fn">aes</span>(x, y)) +</div>
+        <div class="tline"><span class="out"><span class="fn">geom_point</span>() + <span class="fn">theme_minimal</span>()</span></div>
+        <div class="tline"><span class="prompt">›</span> <div class="cursor" style="display:inline-block"></div></div>
+      </div>
+    </div>
+
+    <div class="mini-stats">
+      <div class="ms"><span class="ms-n">50+</span><span class="ms-l">Análisis</span></div>
+      <div class="ms"><span class="ms-n">3</span><span class="ms-l">Formaciones</span></div>
+      <div class="ms"><span class="ms-n">100%</span><span class="ms-l">Satisfacción</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker-inner">
+    <span>R Studio</span><span>ggplot2</span><span>Estadística</span>
+    <span>Marketing Político</span><span>Biología</span><span>Agronomía</span>
+    <span>Datos</span><span>Campañas Electorales</span><span>Ciencia Aplicada</span>
+    <span>R Studio</span><span>ggplot2</span><span>Estadística</span>
+    <span>Marketing Político</span><span>Biología</span><span>Agronomía</span>
+    <span>Datos</span><span>Campañas Electorales</span><span>Ciencia Aplicada</span>
+  </div>
+</div>
+
+<!-- PORTFOLIO -->
+<section class="section" id="portfolio">
+  <div class="s-label">Trabajos publicados</div>
+  <h2 class="s-heading">Portafolio de <span>Análisis</span></h2>
+  <p class="s-sub">Proyectos reales con código reproducible, visualizaciones y resultados. Haz clic en cada tarjeta para ver el análisis completo.</p>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProj('all', this)">Todos</button>
+    <button class="filter-btn" onclick="filterProj('r', this)">R / Estadística</button>
+    <button class="filter-btn" onclick="filterProj('pol', this)">Político</button>
+    <button class="filter-btn" onclick="filterProj('bio', this)">Biología / Agronomía</button>
+    <button class="filter-btn" onclick="filterProj('mkt', this)">Marketing Digital</button>
+  </div>
+
+  <div class="portfolio-grid" id="portfolioGrid">
+
+    <!-- CARD 1 -->
+    <div class="proj-card" data-cats="r">
+      <div class="proj-thumb">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#1a1d2b"/>
+          <!-- Bar chart -->
+          <g class="chart-bars">
+            <rect x="30" y="120" width="28" height="40" fill="#F5A623" opacity="0.8"/>
+            <rect x="70" y="90" width="28" height="70" fill="#F5A623" opacity="0.8"/>
+            <rect x="110" y="60" width="28" height="100" fill="#F5A623" opacity="0.8"/>
+            <rect x="150" y="75" width="28" height="85" fill="#F5A623" opacity="0.8"/>
+            <rect x="190" y="45" width="28" height="115" fill="#2d87c8" opacity="0.8"/>
+            <rect x="230" y="100" width="28" height="60" fill="#F5A623" opacity="0.8"/>
+            <rect x="270" y="80" width="28" height="80" fill="#2d87c8" opacity="0.8"/>
+          </g>
+          <!-- Axis line -->
+          <line x1="20" y1="160" x2="305" y2="160" stroke="rgba(237,234,226,0.2)" stroke-width="1"/>
+          <!-- Labels -->
+          <text x="160" y="20" fill="rgba(237,234,226,0.5)" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Distribución por grupo</text>
+        </svg>
+        <div class="proj-thumb-overlay"><span>Ver análisis →</span></div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-cats">
+          <span class="proj-cat r">R</span>
+          <span class="proj-cat r">Estadística</span>
+        </div>
+        <h3 class="proj-title">Análisis Descriptivo e Inferencial con R</h3>
+        <p class="proj-desc">Análisis completo de datos con pruebas de hipótesis, ANOVA y visualizaciones con ggplot2. Incluye código reproducible.</p>
+        <div class="proj-footer">
+          <div class="proj-stack">
+            <span>R</span><span>ggplot2</span><span>dplyr</span>
+          </div>
+          <a href="#" class="proj-link disabled">Próximamente</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="proj-card" data-cats="pol r">
+      <div class="proj-thumb">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#1a1d2b"/>
+          <!-- Map-like shapes -->
+          <circle cx="160" cy="90" r="55" fill="none" stroke="#1B6CA8" stroke-width="1" opacity="0.3"/>
+          <circle cx="160" cy="90" r="38" fill="none" stroke="#1B6CA8" stroke-width="1" opacity="0.4"/>
+          <circle cx="160" cy="90" r="22" fill="none" stroke="#1B6CA8" stroke-width="1.5" opacity="0.6"/>
+          <!-- Dots -->
+          <circle cx="130" cy="75" r="4" fill="#F5A623" opacity="0.9"/>
+          <circle cx="175" cy="85" r="6" fill="#F5A623" opacity="0.7"/>
+          <circle cx="148" cy="110" r="3" fill="#F5A623" opacity="0.8"/>
+          <circle cx="190" cy="65" r="5" fill="#2d87c8" opacity="0.9"/>
+          <circle cx="115" cy="105" r="4" fill="#2d87c8" opacity="0.7"/>
+          <circle cx="200" cy="108" r="3" fill="#F5A623" opacity="0.85"/>
+          <!-- Legend -->
+          <circle cx="30" cy="155" r="4" fill="#F5A623"/>
+          <text x="38" y="159" fill="rgba(237,234,226,0.5)" font-size="8" font-family="JetBrains Mono">Partido A</text>
+          <circle cx="100" cy="155" r="4" fill="#2d87c8"/>
+          <text x="108" y="159" fill="rgba(237,234,226,0.5)" font-size="8" font-family="JetBrains Mono">Partido B</text>
+          <text x="160" y="20" fill="rgba(237,234,226,0.5)" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Distribución electoral</text>
+        </svg>
+        <div class="proj-thumb-overlay"><span>Ver análisis →</span></div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-cats">
+          <span class="proj-cat pol">Político</span>
+          <span class="proj-cat r">R</span>
+        </div>
+        <h3 class="proj-title">Segmentación de Electorado con Datos Abiertos</h3>
+        <p class="proj-desc">Análisis de patrones electorales usando datos públicos. Clustering de votantes, mapas de distribución y tendencias históricas.</p>
+        <div class="proj-footer">
+          <div class="proj-stack">
+            <span>R</span><span>leaflet</span><span>tidyverse</span>
+          </div>
+          <a href="#" class="proj-link disabled">Próximamente</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="proj-card" data-cats="bio r">
+      <div class="proj-thumb">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#1a1d2b"/>
+          <!-- Scatter plot -->
+          <g>
+            <circle cx="60" cy="140" r="3" fill="#4ade80" opacity="0.7"/>
+            <circle cx="80" cy="120" r="4" fill="#4ade80" opacity="0.8"/>
+            <circle cx="100" cy="130" r="3" fill="#4ade80" opacity="0.7"/>
+            <circle cx="120" cy="100" r="5" fill="#4ade80" opacity="0.9"/>
+            <circle cx="140" cy="110" r="3" fill="#4ade80" opacity="0.7"/>
+            <circle cx="160" cy="85" r="4" fill="#4ade80" opacity="0.8"/>
+            <circle cx="180" cy="90" r="5" fill="#4ade80" opacity="0.9"/>
+            <circle cx="200" cy="70" r="3" fill="#4ade80" opacity="0.7"/>
+            <circle cx="220" cy="65" r="4" fill="#4ade80" opacity="0.8"/>
+            <circle cx="245" cy="55" r="5" fill="#4ade80" opacity="0.9"/>
+            <circle cx="265" cy="50" r="3" fill="#4ade80" opacity="0.7"/>
+            <!-- Trend line -->
+            <line x1="50" y1="148" x2="275" y2="42" stroke="#F5A623" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>
+          </g>
+          <line x1="45" y1="25" x2="45" y2="158" stroke="rgba(237,234,226,0.2)" stroke-width="1"/>
+          <line x1="45" y1="158" x2="285" y2="158" stroke="rgba(237,234,226,0.2)" stroke-width="1"/>
+          <text x="160" y="20" fill="rgba(237,234,226,0.5)" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Rendimiento vs. precipitación</text>
+        </svg>
+        <div class="proj-thumb-overlay"><span>Ver análisis →</span></div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-cats">
+          <span class="proj-cat bio">Agronomía</span>
+          <span class="proj-cat r">R</span>
+        </div>
+        <h3 class="proj-title">Regresión: Rendimiento de Cultivos vs Clima</h3>
+        <p class="proj-desc">Modelo de regresión lineal múltiple analizando el efecto de variables climáticas sobre el rendimiento de cultivos en Ecuador.</p>
+        <div class="proj-footer">
+          <div class="proj-stack">
+            <span>R</span><span>lm()</span><span>ggplot2</span>
+          </div>
+          <a href="#" class="proj-link disabled">Próximamente</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="proj-card" data-cats="mkt r">
+      <div class="proj-thumb">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#1a1d2b"/>
+          <!-- Line chart (funnel/time series) -->
+          <polyline points="40,140 80,120 120,130 160,85 200,70 240,55 280,45"
+            fill="none" stroke="#F5A623" stroke-width="2" opacity="0.8"/>
+          <polyline points="40,150 80,148 120,145 160,135 200,130 240,125 280,110"
+            fill="none" stroke="#2d87c8" stroke-width="2" opacity="0.7"/>
+          <!-- Points -->
+          <circle cx="280" cy="45" r="4" fill="#F5A623"/>
+          <circle cx="280" cy="110" r="4" fill="#2d87c8"/>
+          <!-- Legend -->
+          <line x1="30" y1="165" x2="45" y2="165" stroke="#F5A623" stroke-width="2"/>
+          <text x="50" y="169" fill="rgba(237,234,226,0.5)" font-size="8" font-family="JetBrains Mono">Alcance</text>
+          <line x1="100" y1="165" x2="115" y2="165" stroke="#2d87c8" stroke-width="2"/>
+          <text x="120" y="169" fill="rgba(237,234,226,0.5)" font-size="8" font-family="JetBrains Mono">Conversiones</text>
+          <line x1="30" y1="158" x2="285" y2="158" stroke="rgba(237,234,226,0.1)" stroke-width="1"/>
+          <text x="160" y="20" fill="rgba(237,234,226,0.5)" font-size="10" font-family="JetBrains Mono" text-anchor="middle">Métricas de campaña digital</text>
+        </svg>
+        <div class="proj-thumb-overlay"><span>Ver análisis →</span></div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-cats">
+          <span class="proj-cat mkt">Marketing</span>
+          <span class="proj-cat r">R</span>
+        </div>
+        <h3 class="proj-title">Análisis de Métricas de Campaña Digital</h3>
+        <p class="proj-desc">Exploración y visualización de datos de campañas de Meta Ads: alcance, CTR, conversiones y ROI. Dashboard reproducible en R.</p>
+        <div class="proj-footer">
+          <div class="proj-stack">
+            <span>R</span><span>plotly</span><span>shiny</span>
+          </div>
+          <a href="#" class="proj-link disabled">Próximamente</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 5 -->
+    <div class="proj-card" data-cats="bio r">
+      <div class="proj-thumb">
+        <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#1a1d2b"/>
+          <!-- Box plots -->
+          <g>
+            <!-- Box 1 -->
+            <line x1="70" y1="60" x2="70" y2="80" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/>
+            <rect x="50" y="80" width="40" height="50" fill="rgba(74,222,128,0.15)" stroke="#4ade80" stroke-width="1.5"/>
+            <line x1="50" y1="100" x2="90" y2="100" stroke="#4ade80" stroke-width="2"/>
+            <line x1="70" y1="130" x2="70" y2="148" stroke="#4ade80" stroke-width="1.5" opacity="0.7"/>
+            <!-- Box 2 -->
+            <line x1="150" y1="50" x2="150" y2="75" stroke="#F5A623" stroke-width="1.5" opacity="0.7"/>
+            <rect x="128" y="75" width="44" height="55" fill="rgba(245,166,35,0.12)" stroke="#F5A623" stroke-width="1.5"/>
+            <line x1="128" y1="95" x2="172" y2="95" stroke="#F5A623" stroke-width="2"/>
+            <line x1="150" y1="130" x2="150" y2="150" stroke="#F5A623" stroke-width="1.5" opacity="0.7"/>
+            <!-- Box 3 -->
+            <line x1="240" y1="65" x2="240" y2="85" stroke="#2d87c8" stroke-width="1.5" opacity="0.7"/>
+            <rect x="218" y="85" width="44" height="45" fill="rgba(45,135,200,0.12)" stroke="#2d87c8" stroke-width="1.5"/>
+            <line x1="218" y1="105" x2="262" y2="105" stroke="#2d87c8" stroke-width="2"/>
+            <line x1="240" y1="130" x2="240" y2="148" stroke="#2d87c8" stroke-width="1.5" opacity="0.7"/>
+          </g>
+          <text x="70" y="168" fill="rgba(237,234,226,0.4)" font-size="8" font-family="JetBrains Mono" text-anchor="middle">Grupo A</text>
+          <text x="150" y="168" fill="rgba(237,234,226,0.4)" font-size="8" font-family="JetBrains Mono" text-anchor="middle">Grupo B</text>
+          <text x="240" y="168" fill="rgba(237,234,226,0.4)" font-size="8" font-family="JetBrains Mono" text-anchor="middle">Grupo C</text>
+          <text x="160" y="20" fill="rgba(237,234,226,0.5)" font-size="10" font-family="JetBrains Mono" text-anchor="middle">ANOVA — Comparación de grupos</text>
+        </svg>
+        <div class="proj-thumb-overlay"><span>Ver análisis →</span></div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-cats">
+          <span class="proj-cat bio">Biología</span>
+          <span class="proj-cat r">R</span>
+        </div>
+        <h3 class="proj-title">ANOVA y Pruebas Post-hoc en Datos Biológicos</h3>
+        <p class="proj-desc">Comparación estadística de grupos experimentales con ANOVA de una vía, pruebas de Tukey y diagnósticos de supuestos en R.</p>
+        <div class="proj-footer">
+          <div class="proj-stack">
+            <span>R</span><span>aov()</span><span>TukeyHSD</span>
+          </div>
+          <a href="#" class="proj-link disabled">Próximamente</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 6 — TU ANÁLISIS AQUÍ -->
+    <div class="proj-card" data-cats="r pol">
+      <div class="proj-thumb" style="background: linear-gradient(135deg, #13151f 0%, #1a1d2b 100%); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:0.8rem;">
+        <div style="font-size:2.5rem;">📂</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.65rem; color:rgba(245,166,35,0.7); letter-spacing:2px; text-transform:uppercase;">Tu análisis aquí</div>
+        <div class="proj-thumb-overlay"><span>Agregar proyecto →</span></div>
+      </div>
+      <div class="proj-body">
+        <div class="proj-cats">
+          <span class="proj-cat r">Próximo</span>
+        </div>
+        <h3 class="proj-title">¿Tienes un análisis listo?</h3>
+        <p class="proj-desc">Sube tu Rmd o Quarto y lo integramos aquí como análisis reproducible — con código, gráficos y conclusiones.</p>
+        <div class="proj-footer">
+          <div class="proj-stack"><span>Rmd</span><span>Quarto</span><span>HTML</span></div>
+          <a href="#contacto" class="proj-link">Publicar →</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section class="section" id="servicios">
+  <div class="s-label">Lo que ofrezco</div>
+  <h2 class="s-heading">Servicios <span>Especializados</span></h2>
+  <div class="svc-grid">
+
+    <div class="svc o">
+      <span class="svc-icon">📊</span>
+      <div class="svc-label">01 · Estadística</div>
+      <h3 class="svc-title">Análisis Estadístico</h3>
+      <p class="svc-desc">Análisis profesional de datos con R Studio. Estadística descriptiva, inferencial, modelos de regresión y visualizaciones publicables para proyectos académicos y profesionales.</p>
+      <div class="svc-tags">
+        <span class="stag">R Studio</span><span class="stag">ggplot2</span>
+        <span class="stag">Inferencial</span><span class="stag">Regresión</span>
+      </div>
+    </div>
+
+    <div class="svc b">
+      <span class="svc-icon">🗳️</span>
+      <div class="svc-label">02 · Político</div>
+      <h3 class="svc-title">Marketing Político</h3>
+      <p class="svc-desc">Estrategia de campaña basada en datos reales. Análisis de electorado, posicionamiento de candidato y comunicación digital con metodología científica.</p>
+      <div class="svc-tags">
+        <span class="stag">Campañas</span><span class="stag">Encuestas</span>
+        <span class="stag">Redes</span><span class="stag">Electorado</span>
+      </div>
+    </div>
+
+    <div class="svc o">
+      <span class="svc-icon">🔬</span>
+      <div class="svc-label">03 · Académico</div>
+      <h3 class="svc-title">Asesoría Estadística</h3>
+      <p class="svc-desc">Apoyo estadístico para proyectos académicos, materias universitarias e investigaciones. Desde pruebas básicas hasta modelos complejos con código explicado.</p>
+      <div class="svc-tags">
+        <span class="stag">Universitario</span><span class="stag">SPSS</span>
+        <span class="stag">Pruebas</span><span class="stag">Informes</span>
+      </div>
+    </div>
+
+    <div class="svc span2 b">
+      <div class="svc-inner">
+        <div>
+          <span class="svc-icon">🌱</span>
+          <div class="svc-label">04 · Ciencias</div>
+          <h3 class="svc-title">Consultoría Científica</h3>
+          <p class="svc-desc">Proyectos en agronomía y biología. Análisis de datos de campo, interpretación y redacción técnica con rigor académico.</p>
+          <div class="svc-tags">
+            <span class="stag">Biología</span><span class="stag">Agronomía</span>
+            <span class="stag">Campo</span><span class="stag">Informes</span>
+          </div>
+        </div>
+        <div>
+          <span class="svc-icon">📱</span>
+          <div class="svc-label">05 · Digital</div>
+          <h3 class="svc-title">Marketing Digital</h3>
+          <p class="svc-desc">Gestión de campañas en Google y Meta. Analítica web, estrategia de contenido y crecimiento de marca orientado a resultados medibles con datos.</p>
+          <div class="svc-tags">
+            <span class="stag">Google Ads</span><span class="stag">Meta Ads</span>
+            <span class="stag">SEO</span><span class="stag">Analytics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SOBRE MÍ -->
+<section class="section" id="sobre-mi">
+  <div class="about-grid">
+    <div>
+      <div class="s-label">Sobre mí</div>
+      <p class="about-quote">La ciencia y los datos no son solo mi profesión — son mi forma de entender el mundo.</p>
+      <p class="about-body">Soy Ricardo Albuja — biólogo, Magister en agronomía y recién graduado en Marketing Digital. Mi formación científica me da una ventaja única: aplico el mismo rigor metodológico de la investigación al análisis estadístico y a las estrategias de marketing político.</p>
+      <p class="about-body">He ayudado a decenas de estudiantes y profesionales con sus análisis en R Studio. Ahora combino esa capacidad analítica con estrategia digital y política, y la tecnología como herramienta central.</p>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year">Biología</div>
+          <div class="tl-content">
+            <div class="tl-title">Ciencias Biológicas</div>
+            <div class="tl-sub">Formación en investigación y metodología científica</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">MAgister en Agronomía</div>
+          <div class="tl-content">
+            <div class="tl-title">Ingeniería Agronómica</div>
+            <div class="tl-sub">Análisis de datos de campo y ciencias agrícolas</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2025</div>
+          <div class="tl-content">
+            <div class="tl-title">Marketing Digital — Recién graduado</div>
+            <div class="tl-sub">Estrategia digital, campañas y analítica web</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">Ahora</div>
+          <div class="tl-content">
+            <div class="tl-title">Analista de Datos · Consultor</div>
+            <div class="tl-sub">R Studio · Marketing Político · Ciencia Aplicada</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right">
+      <div class="code-block">
+        <div class="cb-head">
+          <span class="cb-lang">R</span>
+          <span class="cb-file">perfil.R</span>
+        </div>
+        <div class="cb-body">
+          <div class="cl"><span class="cm"># Ricardo Albuja — Perfil profesional</span></div>
+          <div class="cl"><span class="kw">perfil</span> <span class="op">&lt;-</span> <span class="fn">list</span>(</div>
+          <div class="cl">&nbsp;&nbsp;nombre = <span class="st">"Ricardo Albuja"</span>,</div>
+          <div class="cl">&nbsp;&nbsp;formacion = <span class="fn">c</span>(<span class="st">"Biólogo"</span>,</div>
+          <div class="cl">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Magtr. en Agronomía"</span>,</div>
+          <div class="cl">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="st">"Marketing Digital"</span>),</div>
+          <div class="cl">&nbsp;&nbsp;herramienta_principal = <span class="st">"R Studio"</span>,</div>
+          <div class="cl">&nbsp;&nbsp;analisis_realizados = <span class="nm">50</span>,</div>
+          <div class="cl">&nbsp;&nbsp;satisfaccion = <span class="nm">100</span>, <span class="cm"># %</span></div>
+          <div class="cl">&nbsp;&nbsp;enfoque = <span class="st">"Marketing Político"</span></div>
+          <div class="cl">)</div>
+        </div>
+      </div>
+
+      <div class="skills-bars">
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">R Studio / Estadística</span><span class="skill-pct">96%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="width:96%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">Biología &amp; Agronomía</span><span class="skill-pct">95%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="width:95%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">Marketing Digital</span><span class="skill-pct">90%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="width:90%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">Estrategia Política</span><span class="skill-pct">82%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="width:82%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-head"><span class="skill-name">Data Viz (ggplot2)</span><span class="skill-pct">93%</span></div>
+          <div class="skill-track"><div class="skill-fill" style="width:93%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRECIOS -->
+<section class="section" id="precios">
+  <div class="s-label">Inversión</div>
+  <h2 class="s-heading">Planes y <span>Precios</span></h2>
+  <div class="price-grid">
+
+    <div class="pc">
+      <div class="pc-type">Básico · Estadística</div>
+      <div class="pc-price"><sup>$</sup>50 <span class="pc-from">desde</span></div>
+      <p class="pc-desc">Análisis estadístico para proyectos puntuales y materias.</p>
+      <ul class="pc-list">
+        <li>Análisis descriptivo e inferencial</li>
+        <li>Gráficos y tablas en R</li>
+        <li>Interpretación de resultados</li>
+        <li>Entrega en 48–72 horas</li>
+        <li>1 ronda de correcciones</li>
+      </ul>
+      <a href="#contacto" class="pc-btn">Solicitar</a>
+    </div>
+
+    <div class="pc feat">
+      <div class="feat-tag">Más solicitado</div>
+      <div class="pc-type">Pro · Análisis Completo</div>
+      <div class="pc-price"><sup>$</sup>100 <span class="pc-from">desde</span></div>
+      <p class="pc-desc">Análisis estadístico profundo para investigaciones completas.</p>
+      <ul class="pc-list">
+        <li>Análisis estadístico completo</li>
+        <li>Diseño metodológico estadístico</li>
+        <li>Modelos inferenciales y regresiones</li>
+        <li>Visualizaciones publicables (ggplot2)</li>
+        <li>Código reproducible comentado</li>
+        <li>Revisiones ilimitadas</li>
+      </ul>
+      <a href="#contacto" class="pc-btn">Solicitar</a>
+    </div>
+
+    <div class="pc blue-pc">
+      <div class="pc-type">Élite · Marketing Político</div>
+      <div class="pc-price"><sup>$</sup>200 <span class="pc-from">desde</span></div>
+      <p class="pc-desc">Estrategia digital completa para campañas políticas con datos.</p>
+      <ul class="pc-list">
+        <li>Análisis de electorado</li>
+        <li>Estrategia de contenido político</li>
+        <li>Gestión de redes sociales</li>
+        <li>Encuestas y análisis de opinión</li>
+        <li>Reportes semanales con métricas</li>
+        <li>Consultoría personalizada</li>
+      </ul>
+      <a href="#contacto" class="pc-btn">Agendar reunión</a>
+    </div>
+
+  </div>
+  <p class="price-note">¿Proyecto especial o empresa? <strong>Escríbeme para cotización personalizada.</strong></p>
+</section>
+
+<!-- CONTACTO -->
+<section class="section" id="contacto">
+  <div class="ct-grid">
+    <div>
+      <div class="s-label">Hablemos</div>
+      <h2 class="ct-title">¿Listo para<br><span class="o">empezar?</span></h2>
+      <p class="ct-body">Ya sea que tengas datos que analizar, una campaña que lanzar o un análisis que publicar en tu portafolio — estoy aquí para ayudarte con rigor científico y resultados claros.</p>
+      <div class="ct-links">
+        <a href="/cdn-cgi/l/email-protection#4b3f3e2e262a22270b2c262a222765282426" class="ct-link">
+          <div class="ct-icon">✉</div> <span class="__cf_email__" data-cfemail="a3d7d6c6cec2cacfe3c4cec2cacf8dc0ccce">[email&#160;protected]</span>
+        </a>
+        <a href="https://wa.me/593XXXXXXXXX" class="ct-link">
+          <div class="ct-icon">📱</div> WhatsApp · Respuesta rápida
+        </a>
+        <a href="#" class="ct-link">
+          <div class="ct-icon">📍</div> Ecuador · Trabajo 100% remoto
+        </a>
+        <a href="#" class="ct-link">
+          <div class="ct-icon">in</div> LinkedIn · Ricardo Albuja
+        </a>
+        <a href="#" class="ct-link">
+          <div class="ct-icon">gh</div> GitHub · ricardoalbuja
+        </a>
+      </div>
+    </div>
+
+    <form class="cform" onsubmit="handleSubmit(event)">
+      <div class="form-row2">
+        <div class="fg">
+          <label class="fl">Nombre</label>
+          <input type="text" class="fi" placeholder="Tu nombre completo">
+        </div>
+        <div class="fg">
+          <label class="fl">Email</label>
+          <input type="email" class="fi" placeholder="tu@email.com">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">¿Qué necesitas?</label>
+        <select class="fsel">
+          <option value="" disabled selected>Selecciona un servicio</option>
+          <option>Análisis estadístico básico ($50+)</option>
+          <option>Análisis estadístico completo ($100+)</option>
+          <option>Marketing Político / Campaña ($200+)</option>
+          <option>Marketing Digital</option>
+          <option>Consultoría biología / agronomía</option>
+          <option>Publicar un análisis en portafolio</option>
+          <option>Otro / Consulta general</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Cuéntame tu proyecto</label>
+        <textarea class="fta" placeholder="Describe tu proyecto, deadline y detalles relevantes..."></textarea>
+      </div>
+      <button type="submit" class="fsub">Enviar mensaje →</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="f-name">Ricardo <span>Albuja</span></div>
+  <div class="f-copy">© 2025 · Ciencia · Datos · Estrategia · Ecuador</div>
+  <ul class="f-links">
+    <li><a href="#portfolio">Portafolio</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#precios">Precios</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e) {
+      const href = this.getAttribute('href');
+      if (href === '#') return;
+      e.preventDefault();
+      const t = document.querySelector(href);
+      if (t) t.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Scroll reveal
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.proj-card, .svc, .pc, .tl-item, .ms, .skill-item').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity 0.55s ease ${(i % 4) * 0.08}s, transform 0.55s ease ${(i % 4) * 0.08}s`;
+    revealObs.observe(el);
+  });
+
+  // Portfolio filter
+  function filterProj(cat, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'active-blue'));
+    btn.classList.add(cat === 'pol' ? 'active-blue' : 'active');
+
+    document.querySelectorAll('.proj-card').forEach(card => {
+      const cats = card.dataset.cats || '';
+      card.classList.toggle('hidden', cat !== 'all' && !cats.includes(cat));
+    });
+  }
+
+  // Form submit
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.fsub');
+    btn.textContent = '✓ Enviado — te contactaré pronto!';
+    bt
